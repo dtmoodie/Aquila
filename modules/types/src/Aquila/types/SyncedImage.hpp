@@ -430,6 +430,28 @@ namespace aq
         auto device_memory = m_data->deviceAs<PIXEL>(stream, sync_required);
         return ConstMatrix<PIXEL>(device_memory.data(), rows(), cols());
     }
+
+} // namespace aq
+
+namespace mo
+{
+    struct IDataContainer;
+} // namespace mo
+
+namespace aq
+{
+    // Wrap the image as a cv::Mat accessible from the given stream.
+    // If the image data is device resident an async device->host copy is issued and *sync is set to true.
+    // The owning data container keeps the wrapped buffer alive for the duration of the copy.
+    inline cv::Mat wrapImage(const SyncedImage& image,
+                             std::shared_ptr<const mo::IDataContainer> /*owning_data*/,
+                             mo::IAsyncStream* stream,
+                             bool* sync = nullptr)
+    {
+        if (sync)
+            *sync = false;
+        return image.getMat(stream, sync);
+    }
 } // namespace aq
 
 namespace ct

@@ -25,10 +25,9 @@
 #include <boost/stacktrace/stacktrace.hpp>
 #include <boost/thread.hpp>
 
-#include <thrust/system/system_error.h>
-
 #include <future>
 #include <regex>
+#include <system_error>
 
 using namespace aq;
 using namespace aq::nodes;
@@ -254,7 +253,7 @@ bool Node::process(mo::IAsyncStream& stream)
                 }
             }
         }
-        catch (thrust::system_error& e)
+        catch (std::runtime_error& e)
         {
             LOG_ALGO(error, "{}", e.what());
             ++m_throw_count;

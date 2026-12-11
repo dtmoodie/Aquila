@@ -7,8 +7,9 @@
 #include <thrust/iterator/transform_iterator.h>
 #include <thrust/iterator/zip_iterator.h>
 
+// Note: thrust::unary_function was removed from CCCL (CUDA >= 12); the adapter is not required
 template <typename T>
-struct step_functor : public thrust::unary_function<int, int>
+struct step_functor
 {
     int columns;
     int step;

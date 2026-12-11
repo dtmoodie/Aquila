@@ -1,6 +1,11 @@
-import imp
+import importlib.machinery
+import importlib.util
 import sys
-mod = imp.load_dynamic('aquila','libaquila_python@POSTFIX@.so')
+# imp.load_dynamic was removed from Python 3.12; use the importlib equivalent
+_loader = importlib.machinery.ExtensionFileLoader('aquila', 'libaquila_python@POSTFIX@.so')
+_spec = importlib.util.spec_from_loader('aquila', _loader)
+mod = importlib.util.module_from_spec(_spec)
+_loader.exec_module(mod)
 # TODO fix this, temporarily creates then destroys a stream
 #mod.readArgs(sys.argv)
 import os

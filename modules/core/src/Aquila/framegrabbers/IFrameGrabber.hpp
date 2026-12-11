@@ -83,8 +83,18 @@ namespace aq
             virtual bool loadData(const std::string& path) = 0;
             virtual bool grab() = 0;
 
+            // Preload a document (e.g. into a cache) so that a subsequent loadData is fast.
+            // Default implementation simply loads the document.
+            virtual bool prefetch(const std::string& path) { return loadData(path); }
+
+            // Stream on which the data publisher runs (e.g. a gstreamer pipeline thread)
+            virtual void setPublisherStream(mo::IAsyncStream* stream) { m_publisher_stream = stream; }
+
           protected:
             bool processImpl() override;
+
+          private:
+            mo::IAsyncStream* m_publisher_stream = nullptr;
         };
 
         class AQUILA_EXPORTS FrameGrabberInfo : virtual public NodeInfo
