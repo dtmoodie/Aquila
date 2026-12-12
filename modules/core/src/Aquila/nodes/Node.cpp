@@ -254,18 +254,29 @@ bool Node::process(mo::IAsyncStream& stream)
                 }
             }
         }
-        catch (std::runtime_error& e)
+        // Most-derived handlers first: boost::thread_* derive from
+        // boost::system::system_error (std::system_error), which derives from
+        // std::runtime_error — the runtime_error handler must come after them
+        // or the specific handlers are dead code (-Wexceptions).
+        catch (boost::thread_resource_error& err)
         {
-            LOG_ALGO(error, "{}", e.what());
+            LOG_ALGO(error, "{}", err.what());
             ++m_throw_count;
             if (m_throw_count > exception_try_count)
             {
                 m_disable_due_to_errors = true;
             }
         }
-        catch (boost::thread_resource_error& err)
+        catch (boost::thread_exception& err)
         {
             LOG_ALGO(error, "{}", err.what());
+            ++m_throw_count;
+            if (m_throw_count > exception_try_count)
+                m_disable_due_to_errors = true;
+        }
+        catch (std::runtime_error& e)
+        {
+            LOG_ALGO(error, "{}", e.what());
             ++m_throw_count;
             if (m_throw_count > exception_try_count)
             {
@@ -278,13 +289,6 @@ bool Node::process(mo::IAsyncStream& stream)
             // Needs to pass this back up to the chain to the processing thread.
             // That way it knowns it needs to exit this thread
             throw err;
-        }
-        catch (boost::thread_exception& err)
-        {
-            LOG_ALGO(error, "{}", err.what());
-            ++m_throw_count;
-            if (m_throw_count > exception_try_count)
-                m_disable_due_to_errors = true;
         }
         catch (cv::Exception& err)
         {

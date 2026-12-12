@@ -6,6 +6,9 @@
 #include <thrust/iterator/permutation_iterator.h>
 #include <thrust/iterator/transform_iterator.h>
 #include <thrust/iterator/zip_iterator.h>
+// CCCL (CUDA 13) no longer pulls thrust/tuple.h in transitively; thrust::tuple
+// and thrust::get are cuda::std aliases exposed by this header
+#include <thrust/tuple.h>
 
 // thrust::unary_function was removed from CCCL (CUDA 13); the base class is not
 // needed -- nothing here uses its nested typedefs

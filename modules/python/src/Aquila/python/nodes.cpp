@@ -1,7 +1,11 @@
+// IGraph.hpp must precede the MetaObject chain: it includes
+// Aquila/types/SyncedMemory.hpp, which must be seen before
+// ct/reflect/cerealize.hpp (see the guard in SyncedMemory.hpp)
+#include <Aquila/core/IGraph.hpp>
+
 #include <MetaObject/python/MetaObject.hpp>
 
 #include "nodes.hpp"
-#include <Aquila/core/IGraph.hpp>
 #include <Aquila/framegrabbers/IFrameGrabber.hpp>
 #include <Aquila/nodes/Node.hpp>
 #include <Aquila/nodes/NodeInfo.hpp>

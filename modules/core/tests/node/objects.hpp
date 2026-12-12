@@ -45,3 +45,41 @@ struct test_multi_input_node : public Node
     MO_END;
     bool processImpl() override;
 };
+
+// Regression object for the ENUM_PARAM macro: after the params refactor the
+// ct::Reflect-driven initParam path only sees params that emit a getPtr
+// entry, and ENUM_PARAM emitted none -- so the enum param was never
+// registered and its value list never populated, and
+// EnumParam::getValue() (called from processImpl, as in
+// aq::nodes::ImageWriter / aqdlib::FaceDatabase) threw std::range_error on
+// every frame.
+struct test_enum_node : public Node
+{
+    enum Formats
+    {
+        format_a = 0,
+        format_b,
+        format_c
+    };
+
+    MO_DERIVE(test_enum_node, Node)
+        PARAM(int, plain_param, 5)
+        ENUM_PARAM(test_format, format_a, format_b, format_c)
+    MO_END;
+
+    bool processImpl() override;
+
+    // Mirrors the ImageWriter crash path: switch on the enum param value.
+    std::string selectedExtension() const
+    {
+        switch ((Formats)test_format.getValue())
+        {
+        case format_a:
+            return ".a";
+        case format_b:
+            return ".b";
+        default:
+            return ".c";
+        }
+    }
+};

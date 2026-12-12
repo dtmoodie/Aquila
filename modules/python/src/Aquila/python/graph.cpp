@@ -17,6 +17,8 @@
 #include <MetaObject/python/MetaObject.hpp>
 #include <MetaObject/python/PythonSetup.hpp>
 #include <MetaObject/python/rcc_ptr.hpp>
+#include <MetaObject/thread/ConditionVariable.hpp>
+#include <MetaObject/thread/Mutex.hpp>
 #include <MetaObject/thread/Thread.hpp>
 #include <MetaObject/thread/ThreadRegistry.hpp>
 
@@ -133,8 +135,19 @@ namespace aq
                 if (mgr->getRelayOptional<void(void)>(name))
                 {
                     auto relay = mgr->getRelay<void(void)>(name);
-                    boost::condition_variable cv;
-                    boost::mutex mtx;
+                    // Fiber-aware wait: this runs on a thread that owns the
+                    // graph's stream scheduler (typically the python main
+                    // thread, where the graph's event fibers are created by
+                    // Graph::start()). A plain boost::condition_variable
+                    // would block the thread without dispatching, so the
+                    // graph's event fibers would never run and the wait
+                    // could never be signalled. mo::ConditionVariable wraps
+                    // boost::fibers::condition_variable_any: the wait
+                    // suspends the calling context and the thread keeps
+                    // running the fiber scheduler until the signal arrives
+                    // (or the timeout expires), driving the graph.
+                    mo::ConditionVariable cv;
+                    mo::Mutex mtx;
                     mo::TSlot<void(void)> slot([&cv, &received]() {
                         received = true;
                         cv.notify_all();
@@ -142,13 +155,13 @@ namespace aq
                     slot.connect(relay);
                     if (timeout == 0)
                     {
-                        boost::unique_lock<boost::mutex> lock(mtx);
+                        mo::Mutex::Lock_t lock(mtx);
                         cv.wait(lock);
                     }
                     else
                     {
-                        boost::unique_lock<boost::mutex> lock(mtx);
-                        cv.wait_for(lock, boost::chrono::milliseconds(timeout));
+                        mo::Mutex::Lock_t lock(mtx);
+                        cv.wait_until(lock, std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout));
                     }
                 }
                 else

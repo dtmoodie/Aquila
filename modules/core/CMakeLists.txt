@@ -12,7 +12,26 @@ aquila_declare_module(NAME core SRC src
         ce
 )
 
-# privately need headers from these modules
+# need headers from these modules PUBLIC: core's public headers
+# (IAlgorithm.hpp/IGraph.hpp) include Aquila/types/SyncedMemory.hpp for
+# include ordering, so every consumer of aquila_core needs the types/src
+# include path and minitensor's (headers-only) include paths too.
+# aquila_types links aquila_core, so this stays headers-only with no link
+# dependency in the reverse direction.
+# INTERFACE include directories must be wrapped in BUILD_INTERFACE so the
+# export/install context does not reference the source tree (same pattern
+# as aquila_declare_module)
+get_filename_component(AQUILA_MODULES_DIR "${CMAKE_CURRENT_LIST_DIR}" DIRECTORY)
+target_include_directories(aquila_core
+    PUBLIC
+        $<BUILD_INTERFACE:${AQUILA_MODULES_DIR}/types/src>
+        $<INSTALL_INTERFACE:include>
+)
+
+# SyncedMemory.hpp pulls in <minitensor/Tensor.hpp>; minitensor is a
+# headers-only INTERFACE target, so this adds include paths only
+target_link_libraries(aquila_core PUBLIC minitensor)
+
 target_include_directories(aquila_core
     PRIVATE ${CMAKE_CURRENT_LIST_DIR}/../utilities/src
 )

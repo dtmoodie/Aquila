@@ -11,6 +11,8 @@
 
 #include <thrust/sort.h>
 #include <thrust/system/cuda/execution_policy.h>
+// thrust::get is a cuda::std alias exposed by thrust/tuple.h (CCCL, CUDA 13)
+#include <thrust/tuple.h>
 #include <thrust/transform.h>
 
 namespace cv

@@ -1,6 +1,11 @@
 #pragma once
 #include <Aquila/core/export.hpp>
 
+// SyncedMemory must be included before the MetaObject params chain
+// (MetaObject.hpp -> ... -> ct/reflect/cerealize.hpp), which this header
+// pulls in below
+#include <Aquila/types/SyncedMemory.hpp>
+
 #include <MetaObject/detail/TypeInfo.hpp>
 #include <MetaObject/object/MetaObject.hpp>
 #include <RuntimeObjectSystem/shared_ptr.hpp>

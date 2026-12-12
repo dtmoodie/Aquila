@@ -48,10 +48,19 @@ bool test_multi_input_node::processImpl()
     return true;
 }
 
+bool test_enum_node::processImpl()
+{
+    // The pre-fix failure: reading the enum value here threw
+    // std::range_error("values.empty() || ...") on every frame.
+    std::string ext = selectedExtension();
+    return !ext.empty();
+}
+
 MO_REGISTER_CLASS(test_node)
 MO_REGISTER_CLASS(test_output_node)
 MO_REGISTER_CLASS(test_input_node)
 MO_REGISTER_CLASS(test_multi_input_node)
+MO_REGISTER_CLASS(test_enum_node)
 
 TEST(dynamic_reflection, test_node)
 {

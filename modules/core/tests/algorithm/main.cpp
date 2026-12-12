@@ -318,7 +318,7 @@ TEST(algorithm, desynced_input)
 
     boost::this_fiber::sleep_for(std::chrono::milliseconds(10));
     bool finished = false;
-    stream1->pushWork([&slow_output, iterations, &finished] -> void {
+    stream1->pushWork([&slow_output, iterations, &finished]() -> void {
         for (int i = 0; i < iterations; ++i)
         {
             slow_output.publish(i, mo::Header(std::chrono::milliseconds(i)));
@@ -343,7 +343,7 @@ TEST(algorithm, desynced_input)
     EXPECT_TRUE(pub1->checkFlags(mo::ParamFlags::kBUFFER)) << "Did not correctly negotiate a buffered connection";
     EXPECT_TRUE(pub2->checkFlags(mo::ParamFlags::kBUFFER)) << "Did not correctly negotiate a buffered connection";
 
-    stream2->pushWork([&obj, &fast_output, &slow_output, iterations] -> void {
+    stream2->pushWork([&obj, &fast_output, &slow_output, iterations]() -> void {
         int success_count = 0;
 
         // mo::getDefaultLogger().set_level(spdlog::level::trace);

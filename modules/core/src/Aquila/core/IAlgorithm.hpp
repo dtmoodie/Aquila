@@ -1,6 +1,12 @@
 #pragma once
 #include <Aquila/core/export.hpp>
 
+// SyncedMemory must be included before the MetaObject params chain
+// (IMetaObject -> IParam -> TDataContainer -> ct/reflect/cerealize.hpp);
+// including it here first guarantees the ordering for every TU that
+// reaches the params chain through the core headers
+#include <Aquila/types/SyncedMemory.hpp>
+
 #include <MetaObject/object/MetaObject.hpp>
 #include <MetaObject/object/detail/MetaObjectMacros.hpp>
 #include <MetaObject/signals/detail/SignalMacros.hpp>

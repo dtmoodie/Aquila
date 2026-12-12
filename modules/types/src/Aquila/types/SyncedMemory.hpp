@@ -1,5 +1,17 @@
 #ifndef AQ_TYPES_SYNCED_MEMORY_HPP
 #define AQ_TYPES_SYNCED_MEMORY_HPP
+
+// ct/types/opencv.hpp must be seen before anything in this header's chain
+// compiles the OpenCV umbrella with ct/reflect/print.hpp visible (the
+// cvstd.inl.hpp operator<< probes ct::IsReflected<cv::Mat>, instantiating
+// the primary ReflectImpl<cv::Mat> and turning the explicit specialization
+// in ct/types/opencv.hpp into a "specialization after instantiation" error;
+// see the include-order warning in that header). Including it here first
+// covers every consumer TU uniformly.
+#if defined(HAVE_OPENCV) || defined(OPENCV_CORE_CUDA_HPP) || defined(OPENCV_CORE_TYPES_HPP)
+#include <ct/types/opencv.hpp>
+#endif
+
 #include "SyncedView.hpp"
 #include "export.hpp"
 #include "shared_ptr.hpp"

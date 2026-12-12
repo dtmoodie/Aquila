@@ -1,5 +1,10 @@
 #include <ct/types/opencv.hpp>
 
+// include the own header so the definition below sees the AQUILA_EXPORTS
+// declaration -- the module is built with -fvisibility=hidden, so without
+// it initModule ends up local and the python module can't resolve it
+#include "Aquila/serialization.hpp"
+
 #include <Aquila/types/DetectionDescription.hpp>
 #include <Aquila/types/ObjectDetection.hpp>
 #include <Aquila/types/SyncedMemory.hpp>

@@ -1172,7 +1172,10 @@ namespace mo
                     if (std::find(published_components.begin(), published_components.end(), cmp) ==
                         published_components.end())
                     {
-                        const_cast<TSubscriber<aq::EntityComponentSystem>*>(this)->getLogger().info(
+                        // getLogger() is non-const, so const_cast to the
+                        // enclosing (same) type -- casting to the base
+                        // TSubscriber<aq::EntityComponentSystem> is invalid
+                        const_cast<TSubscriber<aq::TEntityComponentSystem<T>>*>(this)->getLogger().info(
                             "Unable to find required component {} provided from {} with the following components {}",
                             cmp,
                             param.getName(),
@@ -1215,11 +1218,14 @@ namespace mo
                     if (std::find(published_components.begin(), published_components.end(), cmp) ==
                         published_components.end())
                     {
-                        const_cast<TSubscriber<aq::EntityComponentSystem>*>(this)->getLogger().info(
-                            "Unable to find required component {} provided from {} with the following components {}",
-                            cmp,
-                            param.getName(),
-                            published_components);
+                        const_cast<TSubscriber<aq::TEntityComponentSystem<ct::VariadicTypedef<T...>>>*>(this)
+                            ->getLogger()
+                            .info(
+                                "Unable to find required component {} provided from {} with the following "
+                                "components {}",
+                                cmp,
+                                param.getName(),
+                                published_components);
                         return false;
                     }
                 }
