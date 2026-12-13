@@ -6,9 +6,11 @@
 #include <cereal/cereal.hpp>
 #include <ct/reflect.hpp>
 #include <ct/types/vector.hpp>
+#include <spdlog/fmt/ostr.h>
 
 #include <map>
 #include <memory>
+#include <ostream>
 #include <opencv2/core/matx.hpp>
 #include <string>
 #include <vector>
@@ -69,6 +71,26 @@ namespace aq
         Category& operator()(const std::string& name);
     };
 } // namespace aq
+
+namespace fmt
+{
+    // fmt 9+ (spdlog 1.x) no longer formats types with an ostream
+    // operator<< implicitly; opt in. CategorySet is a std::vector<Category>,
+    // so the range formatter (fmt/ranges.h) handles it element-wise once
+    // Category is formattable.
+    template <>
+    struct formatter<aq::Category> : ostream_formatter
+    {
+    };
+} // namespace fmt
+
+namespace std
+{
+    inline ostream& operator<<(ostream& os, const aq::Category& cat)
+    {
+        return os << cat.name << " (" << cat.index << ")";
+    }
+} // namespace std
 
 namespace ct
 {

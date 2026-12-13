@@ -52,7 +52,7 @@ int main(int argc, char** argv)
     // clang-format off
     auto cb = [&signal_received, &logger](std::string, cv::Point pt, int, cv::Mat) 
     { 
-        logger->info("received right click at {}", pt);
+        logger->info("received right click at ({}, {})", pt.x, pt.y);
         signal_received = true; 
     };
 

@@ -16,14 +16,15 @@ namespace aq
         std::ifstream ifs(path.string(), std::ios::binary | std::ios::ate);
         if (!ifs.is_open())
         {
-            MO_LOG(warn, "Unable to open {}", path);
+            // fmt 9+ no longer formats boost::filesystem::path; log the string form.
+            MO_LOG(warn, "Unable to open {}", path.string());
             return;
             // return ct::error("Unable to open file");
         }
         const auto size = boost::filesystem::file_size(path);
         if (size == 0)
         {
-            MO_LOG(warn, "Read an empty image {}", path);
+            MO_LOG(warn, "Read an empty image {}", path.string());
             return;
             // return ct::error("Read an empty image");
         }
@@ -50,12 +51,12 @@ namespace aq
     {
         if (!boost::filesystem::exists(path))
         {
-            MO_LOG(warn, "File {} doesn't exist", path);
+            MO_LOG(warn, "File {} doesn't exist", path.string());
             return;
         }
         if (!boost::filesystem::is_regular_file(path))
         {
-            MO_LOG(warn, "File {} is not a regular file", path);
+            MO_LOG(warn, "File {} is not a regular file", path.string());
             return;
         }
         const auto extension = path.extension();
@@ -63,7 +64,7 @@ namespace aq
         const auto encoding = ct::fromString<ImageEncoding>(extension.c_str() + 1, false);
         if (!encoding.success())
         {
-            MO_LOG(warn, "Unable to determine compression encoding from file path extension {}", path);
+            MO_LOG(warn, "Unable to determine compression encoding from file path extension {}", path.string());
         }
         std::shared_ptr<mo::Allocator> allocator = stream->hostAllocator();
         if (allocator == nullptr)

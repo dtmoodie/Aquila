@@ -177,4 +177,22 @@ namespace aq
 #endif
 } // namespace aq
 
+namespace fmt
+{
+    // fmt 9+ (bundled with spdlog 1.x) no longer formats ct enum types
+    // implicitly; opt in, streamed via std::operator<< below.
+    template <>
+    struct formatter<aq::DataFlag> : ostream_formatter
+    {
+    };
+} // namespace fmt
+
+namespace std
+{
+    inline ostream& operator<<(ostream& os, aq::DataFlag v)
+    {
+        return os << static_cast<uint8_t>(v);
+    }
+} // namespace std
+
 #endif // AQ_TYPES_DATA_TYPE_HPP

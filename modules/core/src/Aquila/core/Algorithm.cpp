@@ -1,9 +1,12 @@
 #include <Aquila/core/Algorithm.hpp>
 #include <Aquila/utilities/container.hpp>
 
+#include <MetaObject/logging/logging.hpp>
 #include <MetaObject/params/IParam.hpp>
 #include <MetaObject/params/ISubscriber.hpp>
 #include <MetaObject/params/buffers/IBuffer.hpp>
+
+#include <sstream>
 
 #include <RuntimeObjectSystem/ISimpleSerializer.h>
 
@@ -13,6 +16,21 @@
 
 using namespace mo;
 using namespace aq;
+
+namespace
+{
+    // fmt 9+ (bundled with spdlog 1.x) does not format boost::optional, so
+    // render the header timestamp for trace logging.
+    std::string formatTimestamp(const mo::OptionalTime& ts)
+    {
+        std::ostringstream oss;
+        if (ts)
+            oss << *ts;
+        else
+            oss << "none";
+        return oss.str();
+    }
+} // namespace
 
 Algorithm::Algorithm()
 {
@@ -357,7 +375,7 @@ Algorithm::InputState Algorithm::syncTimestamp(const mo::Time& ts, const std::ve
         {
             LOG_ALGO(trace,
                      "Got data at {} when requesting data at {} from input {}",
-                     data->getHeader().timestamp,
+                     formatTimestamp(data->getHeader().timestamp),
                      ts,
                      input->getName());
             fn = data->getHeader().frame_number;
@@ -386,8 +404,8 @@ Algorithm::InputState Algorithm::syncTimestamp(const mo::Time& ts, const std::ve
                                  "Failed to get input '{}' at timestamp {} buffer range [{}, {}]",
                                  input->getTreeName(),
                                  ts,
-                                 start,
-                                 end);
+                                 formatTimestamp(start),
+                                 formatTimestamp(end));
                     }
                     else
                     {
@@ -440,11 +458,13 @@ Algorithm::InputState Algorithm::syncTimestamp(const mo::Time& ts, const std::ve
                         if (data)
                         {
                             LOG_ALGO(trace,
-                                     "Failed to get input for '{}' ({}) at timestamp {}, input contains {}",
+                                     "Failed to get input for '{}' ({}) at timestamp {}, "
+                                     "input contains timestamp {} frame {}",
                                      input->getTreeName(),
                                      param->getTreeName(),
                                      ts,
-                                     data->getHeader());
+                                     formatTimestamp(data->getHeader().timestamp),
+                                     uint64_t(data->getHeader().frame_number));
                         }
                         else
                         {
@@ -523,9 +543,9 @@ Algorithm::InputState Algorithm::syncFrameNumber(size_t fn, const std::vector<mo
                                      "Failed to get input for '{}' ({}) at framenumber {}, input buffer: {} -> {}",
                                      input->getTreeName(),
                                      param->getTreeName(),
-                                     fn,
-                                     begin,
-                                     end);
+                                     uint64_t(fn),
+                                     uint64_t(begin),
+                                     uint64_t(end));
                         }
                     }
                     else
@@ -534,11 +554,13 @@ Algorithm::InputState Algorithm::syncFrameNumber(size_t fn, const std::vector<mo
                         if (data)
                         {
                             LOG_ALGO(trace,
-                                     "Failed to get input for '{}' ({}) at timestamp {}, input contains {}",
+                                     "Failed to get input for '{}' ({}) at timestamp {}, "
+                                     "input contains timestamp {} frame {}",
                                      input->getTreeName(),
                                      param->getTreeName(),
-                                     fn,
-                                     data->getHeader());
+                                     uint64_t(fn),
+                                     formatTimestamp(data->getHeader().timestamp),
+                                     uint64_t(data->getHeader().frame_number));
                         }
                         else
                         {

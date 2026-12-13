@@ -11,6 +11,16 @@
 
 #include <opencv2/core.hpp>
 
+namespace fmt
+{
+    // fmt 9+ (spdlog 1.x) requires opt-in for ostream formatting; a boost
+    // stacktrace already streams through its std::operator<<.
+    template <>
+    struct formatter<boost::stacktrace::basic_stacktrace<>> : ostream_formatter
+    {
+    };
+} // namespace fmt
+
 namespace aq
 {
     namespace gui

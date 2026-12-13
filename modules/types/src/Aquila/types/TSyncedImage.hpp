@@ -20,22 +20,22 @@ namespace aq
         TSyncedImage(SyncedImage& other)
             : SyncedImage(other)
         {
-            MO_ASSERT_EQ(dataType(), ct::value(DataType<Scalar_t>::depth_flag));
-            MO_ASSERT_EQ(pixelFormat(), ct::value(T::pixel_format));
+            MO_ASSERT_EQ(uint8_t(dataType()), uint8_t(DataType<Scalar_t>::depth_flag));
+            MO_ASSERT_EQ(uint8_t(pixelFormat()), uint8_t(T::pixel_format));
         }
 
         TSyncedImage(const SyncedImage& other)
             : SyncedImage(other)
         {
-            MO_ASSERT_EQ(dataType(), ct::value(DataType<Scalar_t>::depth_flag));
-            MO_ASSERT_EQ(pixelFormat(), ct::value(T::pixel_format));
+            MO_ASSERT_EQ(uint8_t(dataType()), uint8_t(DataType<Scalar_t>::depth_flag));
+            MO_ASSERT_EQ(uint8_t(pixelFormat()), uint8_t(T::pixel_format));
         }
 
         TSyncedImage(SyncedImage&& other)
             : SyncedImage(std::move(other))
         {
-            MO_ASSERT_EQ(dataType(), ct::value(DataType<Scalar_t>::depth_flag));
-            MO_ASSERT_EQ(pixelFormat(), ct::value(T::pixel_format));
+            MO_ASSERT_EQ(uint8_t(dataType()), uint8_t(DataType<Scalar_t>::depth_flag));
+            MO_ASSERT_EQ(uint8_t(pixelFormat()), uint8_t(T::pixel_format));
         }
 
         void create(Shape<2> size_)
@@ -84,14 +84,14 @@ namespace aq
             : SyncedImage(other)
         {
             MO_ASSERT_EQ(dataType(), DataType<Scalar_t>::depth_flag);
-            MO_ASSERT_EQ(pixelFormat(), ct::value(T::pixel_format));
+            MO_ASSERT_EQ(uint8_t(pixelFormat()), uint8_t(T::pixel_format));
         }
 
         TSyncedImage(SyncedImage&& other)
             : SyncedImage(std::move(other))
         {
             MO_ASSERT_EQ(dataType(), DataType<Scalar_t>::depth_flag);
-            MO_ASSERT_EQ(pixelFormat(), ct::value(T::pixel_format));
+            MO_ASSERT_EQ(uint8_t(pixelFormat()), uint8_t(T::pixel_format));
         }
 
         ConstMatrix_t host(mo::IDeviceStream* stream = nullptr, bool* sync_required = nullptr) const

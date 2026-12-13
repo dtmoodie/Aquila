@@ -398,8 +398,8 @@ namespace aq
     template <class PIXEL>
     SyncedImage::Matrix<PIXEL> SyncedImage::mutableHost(mo::IAsyncStream* stream, bool* sync_required)
     {
-        MO_ASSERT_EQ(m_pixel_type.pixel_format, ct::value(PIXEL::pixel_format));
-        MO_ASSERT_EQ(m_pixel_type.data_type, ct::value(DataType<typename PIXEL::Scalar_t>::depth_flag));
+        MO_ASSERT_EQ(uint8_t(m_pixel_type.pixel_format), uint8_t(PIXEL::pixel_format));
+        MO_ASSERT_EQ(uint8_t(m_pixel_type.data_type), uint8_t(DataType<typename PIXEL::Scalar_t>::depth_flag));
         auto host_memory = m_data->mutableHostAs<PIXEL>(stream, sync_required);
         return Matrix<PIXEL>(host_memory.data(), rows(), cols());
     }
@@ -407,8 +407,8 @@ namespace aq
     template <class PIXEL>
     SyncedImage::Matrix<PIXEL> SyncedImage::mutableDevice(mo::IDeviceStream* stream, bool* sync_required)
     {
-        MO_ASSERT_EQ(ct::value(PIXEL::pixel_format), m_pixel_type.pixel_format);
-        MO_ASSERT_EQ(ct::value(DataType<typename PIXEL::Scalar_t>::flag), m_pixel_type.data_type);
+        MO_ASSERT_EQ(uint8_t(PIXEL::pixel_format), uint8_t(m_pixel_type.pixel_format));
+        MO_ASSERT_EQ(uint8_t(DataType<typename PIXEL::Scalar_t>::flag), uint8_t(m_pixel_type.data_type));
         auto device_memory = m_data->mutableDeviceAs<PIXEL>(stream, sync_required);
         return Matrix<PIXEL>(device_memory.data(), rows(), cols());
     }
@@ -416,8 +416,8 @@ namespace aq
     template <class PIXEL>
     SyncedImage::ConstMatrix<PIXEL> SyncedImage::host(mo::IAsyncStream* stream, bool* sync_required) const
     {
-        MO_ASSERT_EQ(m_pixel_type.pixel_format, ct::value(PIXEL::pixel_format));
-        MO_ASSERT_EQ(m_pixel_type.data_type, ct::value(DataType<typename PIXEL::Scalar_t>::depth_flag));
+        MO_ASSERT_EQ(uint8_t(m_pixel_type.pixel_format), uint8_t(PIXEL::pixel_format));
+        MO_ASSERT_EQ(uint8_t(m_pixel_type.data_type), uint8_t(DataType<typename PIXEL::Scalar_t>::depth_flag));
         auto host_memory = m_data->hostAs<PIXEL>(stream, sync_required);
         return ConstMatrix<PIXEL>(host_memory.data(), rows(), cols());
     }
@@ -425,8 +425,8 @@ namespace aq
     template <class PIXEL>
     SyncedImage::ConstMatrix<PIXEL> SyncedImage::device(mo::IDeviceStream* stream, bool* sync_required) const
     {
-        MO_ASSERT_EQ(ct::value(PIXEL::pixel_format), m_pixel_type.pixel_format);
-        MO_ASSERT_EQ(ct::value(DataType<typename PIXEL::Scalar_t>::flag), m_pixel_type.data_type);
+        MO_ASSERT_EQ(uint8_t(PIXEL::pixel_format), uint8_t(m_pixel_type.pixel_format));
+        MO_ASSERT_EQ(uint8_t(DataType<typename PIXEL::Scalar_t>::flag), uint8_t(m_pixel_type.data_type));
         auto device_memory = m_data->deviceAs<PIXEL>(stream, sync_required);
         return ConstMatrix<PIXEL>(device_memory.data(), rows(), cols());
     }
